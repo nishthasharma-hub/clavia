@@ -201,7 +201,7 @@ if (existsSync(join(salesDir, 'sales.html'))) {
     if (!existsSync(file)) continue;
     let page = readFileSync(file, 'utf8');
     if (from === 'linked.html') page = page.replace(/(["'])salesforce\.html/g, '$1sales-salesforce.html').replace(/(["'])clavia\.html/g, '$1sales-clavia.html');
-    if (from === 'clavia.html') page = page.replace(/settings\.html\?embed=1/g, 'sales-settings.html?embed=1');
+    if (from === 'clavia.html') page = page.replace(/settings\.html\?embed=/g, 'sales-settings.html?embed=');
     writeFileSync(join(dist, to), page);
     console.log(`dist/${to.padEnd(19)}${(Buffer.byteLength(page) / 1024).toFixed(1)} KB`);
   }
