@@ -7677,8 +7677,8 @@ function requestView(a) {
     : a.status === 'ready' ? ['Owner', ppl([ME])]
     : a.status === 'signature' ? ['Waiting on', ppl(waitingOn)]
     : a.status === 'done' ? ['', '<span class="sx-faint">Stored in the Repository</span>'] : ['', ''];
-  const primary = a.status === 'ready' ? `<button class="pb-btn pb-btn--primary" type="button" data-act="sendSig">${ic('pen')}Send for signature</button>`
-    : a.status === 'internal' && !a.approvals ? `<button class="pb-btn pb-btn--primary" type="button" data-act="reqApr">${ic('approve')}Request approvals</button>`
+  /* sending for signature lives on the document's menu, not as a button under the title */
+  const primary = a.status === 'internal' && !a.approvals ? `<button class="pb-btn pb-btn--primary" type="button" data-act="reqApr">${ic('approve')}Request approvals</button>`
     : a.status === 'signature' ? `<button class="pb-btn" type="button" data-act="remindSig">${ic('bell')}Remind</button>` : '';
   const showMore = a.status !== 'done' && a.status !== 'cancelled';
 
