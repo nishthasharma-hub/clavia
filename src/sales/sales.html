@@ -7097,6 +7097,8 @@ html,body{margin:0;height:100%}
 .pb-td{display:flex;align-items:center;gap:9px}
 .rqo.is-use-host .main{flex:1;min-height:0}
 .mx-tpl-side .mx-fs + .mx-fa{margin-top:16px}
+.mx-rqf-pickrow{width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;border-radius:8px}
+.mx-rqf-pickrow:hover{background:#F6F5F2}
 /* as in Clavia: the title and the filters stay put, only the list scrolls */
 .rqo.is-list-host{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .rqo.is-list-host>.rqo-bar{flex:none}
@@ -7735,7 +7737,8 @@ function modal() {
         <label class="mx-rqf-f"><span class="mx-rqf-l">Request Title</span><input class="mx-rqf-in" type="text" data-bind="modal.title" value="${esc(m.title)}" placeholder="e.g. Acme Corp — Order Form 2027"></label>
         <div class="mx-rqf-f"><span class="mx-rqf-l">Documents<span class="mx-rqf-hint">Optional</span></span><div class="mx-rqf-stack${items.length ? ' has-items' : ''}">
           ${items.length ? `<div class="mx-rqf-list">${items.map((it) => `<div class="mx-rqf-item">${it.tile}<span class="mx-rqf-pick-t"><span class="mx-rqf-pick-n">${esc(it.n)}</span><span class="mx-rqf-pick-s">${esc(it.s)}</span></span><button class="mx-rqf-file-x" type="button" aria-label="Remove ${esc(it.n)}" data-act="rmItem" data-arg="${esc(it.x)}">${X}</button></div>`).join('')}</div>`
-          : `<div class="mx-rqf-tiles"><button class="mx-rqf-tile" type="button" data-act="theirPaper"><span class="mx-rqf-tile-ic is-up">${UP}</span><span class="mx-rqf-tile-t"><b>Their paper</b><span>Upload a Word .docx</span></span><span class="mx-rqf-tile-go">${PLUS}</span></button></div>`}
+          : m.pickTpl ? `<div class="mx-rqf-list">${offered().map((t) => `<button class="mx-rqf-item mx-rqf-pickrow" type="button" data-act="ourPaperPick" data-arg="${t.id}">${tile('tpl')}<span class="mx-rqf-pick-t"><span class="mx-rqf-pick-n">${esc(t.name)}</span><span class="mx-rqf-pick-s">Our paper · ${esc(t.kind)} · v${t.version}</span></span></button>`).join('')}</div>`
+          : `<div class="mx-rqf-tiles"><button class="mx-rqf-tile" type="button" data-act="ourPaper"><span class="mx-rqf-tile-ic is-tpl">${tile('tpl')}</span><span class="mx-rqf-tile-t"><b>Our paper</b><span>Legal drafts from a template</span></span><span class="mx-rqf-tile-go">${PLUS}</span></button><button class="mx-rqf-tile" type="button" data-act="theirPaper"><span class="mx-rqf-tile-ic is-up">${UP}</span><span class="mx-rqf-tile-t"><b>Their paper</b><span>Upload a Word .docx</span></span><span class="mx-rqf-tile-go">${PLUS}</span></button></div>`}
         </div></div>
         <label class="mx-rqf-f"><span class="mx-rqf-l">Counterparty Name</span><input class="mx-rqf-in" type="text" data-bind="modal.cp" value="${esc(m.cp)}"></label>
         <label class="mx-rqf-f"><span class="mx-rqf-l">Counterparty Address<span class="mx-rqf-hint">Optional</span></span><input class="mx-rqf-in" type="text" data-bind="modal.addr" value="${esc(m.addr)}"></label>
@@ -8170,15 +8173,16 @@ const A = {
   tplPick: (_, el) => set({ pop: { k: 'tpk', at: anchor(el) }, tq: '' }),
   tplToggle: (id) => { const L = S.modal.tpls; S.modal.tpls = L.includes(id) ? L.filter((x) => x !== id) : L.concat([id]); if (S.modal.title === OPP.account + ' — ' && S.modal.tpls.length === 1) S.modal.title = OPP.account + ' — ' + TEMPLATES.find((t) => t.id === id).name; render(); },
   tpkDone: () => set({ pop: null }),
+  ourPaper: () => { S.modal.pickTpl = true; render(); },
+  ourPaperPick: (id) => { const t = TEMPLATES.find((x) => x.id === id); S.modal.tpls = [id]; S.modal.pickTpl = false; if (S.modal.title === OPP.account + ' — ') S.modal.title = OPP.account + ' — ' + t.name; render(); },
   theirPaper: () => { S.modal.files.push('Acme Corp — Customer MSA.docx'); if (S.modal.title === OPP.account + ' — ') S.modal.title = OPP.account + ' — their MSA for review'; render(); },
   rmItem: (x) => { const [k, v] = [x.slice(0, x.indexOf(':')), x.slice(x.indexOf(':') + 1)]; if (k === 'tpl') S.modal.tpls = S.modal.tpls.filter((y) => y !== v); else S.modal.files = S.modal.files.filter((y) => y !== v); render(); },
   submit: () => {
     const m = S.modal;
-    if (m.tpls.length) { const t = TEMPLATES.find((x) => x.id === m.tpls[0]); S.use = { tpl: t.id, vals: fromOpp(t), title: m.title, lit: null, deal: '' }; S.modal = null; S.view = 'use'; S.keepScroll = false; return render(); }
-    const key = nextKey(), their = m.files.length > 0;
-    const a = newAgr({ key, rq: key, track: key, title: m.title.trim(), path: their ? 'intake' : 'legal', type: their ? 'Their paper' : 'Agreement', teams: their ? ['Legal'] : null,
+    const key = nextKey(), their = m.files.length > 0, ours = !their && m.tpls.length ? TEMPLATES.find((x) => x.id === m.tpls[0]) : null;
+    const a = newAgr({ key, rq: key, track: key, title: m.title.trim(), path: their ? 'intake' : 'legal', type: their ? 'Their paper' : ours ? ours.name : 'Agreement', ...(ours ? { tpl: ours.id } : {}), teams: their ? ['Legal'] : null,
       versions: their ? [{ n: 1, name: 'As received', by: ME, src: 'Salesforce', when: 'Just now', file: 'DOC' }] : [{ n: 1, name: 'Request', by: ME, src: 'Clavia', when: 'Just now' }],
-      feed: [{ day: 'Today', time: nowT(), who: ME, src: 'Salesforce', what: their ? 'sent ' + m.files[0] + ' for review, tagged Legal' : 'asked Legal to draft this', ver: their ? 1 : undefined }] });
+      feed: [{ day: 'Today', time: nowT(), who: ME, src: 'Salesforce', what: their ? 'sent ' + m.files[0] + ' for review, tagged Legal' : ours ? 'asked Legal to draft this on our ' + ours.name + ' template' : 'asked Legal to draft this', ver: their ? 1 : undefined }] });
     S.R.unshift(a);
     S.modal = null; S.view = 'request'; S.key = key; S.tab = 'Activity'; S.docSel = 0; S.verSel = null; S.vOpen = -1; S.keepScroll = false;
     say('Sent to Legal’s queue as ' + key);
