@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acme Corp — 2027 Renewal | Salesforce</title>
+<style>
+/* A Salesforce Lightning opportunity page, drawn plainly: the frame the Clavia app sits in. */
+:root{--sf-blue:#0176d3;--sf-navy:#032d60;--line:#dddbda;--bg:#f3f3f3;--text:#181818;--soft:#444;--faint:#706e6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+.gh{height:48px;flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line)}
+.cloud{width:38px;height:27px;flex:none}
+.search{flex:1;max-width:520px;margin:0 auto;height:32px;border:1px solid #c9c9c9;border-radius:4px;display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--faint);background:#fff}
+.gh-r{display:flex;align-items:center;gap:12px;color:var(--faint)}
+.gh-r svg{width:18px;height:18px}
+.av{width:28px;height:28px;border-radius:50%;background:#c2e4f9;color:#032d60;display:grid;place-items:center;font-size:11px;font-weight:600}
+.nav{height:40px;flex:none;display:flex;align-items:stretch;background:#fff;border-bottom:3px solid var(--sf-blue);padding-left:12px}
+.app{display:flex;align-items:center;gap:8px;padding:0 16px 0 4px;font-size:16px;font-weight:400;border-right:1px solid var(--line);margin-right:6px}
+.waffle{width:20px;height:20px;display:grid;grid-template-columns:repeat(3,4px);gap:3px;place-content:center}
+.waffle i{width:4px;height:4px;border-radius:50%;background:var(--faint)}
+.nt{display:flex;align-items:center;padding:0 12px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-3px}
+.nt.on{border-bottom-color:var(--sf-navy);color:var(--text);font-weight:500;background:#f3f8fd}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.05)}
+.rh{padding:12px 16px}
+.rh-top{display:flex;align-items:center;gap:12px}
+.oi{width:32px;height:32px;border-radius:4px;background:#ff5d2d;display:grid;place-items:center;flex:none}
+.oi svg{width:20px;height:20px;fill:#fff}
+.rh-k{font-size:12px;color:var(--soft)}
+.rh-n{font-size:18px;font-weight:700;line-height:1.25}
+.rh-btns{margin-left:auto;display:flex}
+.rh-btns button{height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;color:var(--sf-blue);margin-left:-1px}
+.rh-btns button:first-child{border-radius:4px 0 0 4px}.rh-btns button:last-child{border-radius:0 4px 4px 0}
+.hl{display:flex;gap:40px;margin-top:12px;padding-top:10px;border-top:1px solid #ecebea}
+.hl div{display:flex;flex-direction:column}
+.hl span{font-size:12px;color:var(--faint)}
+.hl b{font-weight:400}.hl a{color:var(--sf-blue);text-decoration:none}
+.path{display:flex;gap:4px;padding:10px 16px}
+.ps{flex:1;height:32px;display:grid;place-items:center;background:#ecebea;color:var(--soft);font-size:12px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%)}
+.ps:first-child{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);border-radius:16px 0 0 16px}
+.ps.done{background:#2e844a;color:#fff}.ps.cur{background:var(--sf-navy);color:#fff}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.tabs{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:12px 10px 10px;color:var(--soft);border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--text);font-weight:600;border-bottom-color:var(--sf-blue)}
+.tab:hover{color:var(--text)}
+.panel{flex:1;min-height:0;display:flex}
+.panel[hidden]{display:none}
+.panel iframe{flex:1;border:0;width:100%;height:100%;display:block}
+.plain{padding:18px 20px;color:var(--soft)}
+.plain dl{display:grid;grid-template-columns:180px 1fr;gap:10px 16px;margin:0;max-width:640px}
+.plain dt{color:var(--faint)}.plain dd{margin:0;color:var(--text)}
+.crumb{display:none;align-items:center;gap:8px;font-size:13px;color:var(--faint)}
+.crumb button{border:0;background:none;padding:0;color:var(--sf-blue)}
+.crumb button:hover{text-decoration:underline}
+.crumb b{font-weight:400;color:var(--text)}
+/* full page: a chat, a new contract or a request opens on its own Lightning page */
+body.full .rh,body.full .pathcard,body.full .tabs{display:none}
+body.full .crumb{display:flex}
+body.full .main{gap:8px}
+@media (max-width:900px){.hl{gap:20px;flex-wrap:wrap}.search{display:none}.nt:nth-child(n+5){display:none}}
+</style></head><body>
+<header class="gh">
+  <svg class="cloud" viewBox="0 0 92 64" aria-label="Salesforce"><path fill="#00a1e0" d="M38 7c3-3 7-5 12-5 6 0 11 3 14 8 3-1 5-2 8-2 11 0 20 9 20 20s-9 20-20 20c-1 0-3 0-4-1-2 5-8 8-14 8-3 0-5-1-7-2-3 6-9 10-16 10-8 0-14-5-16-11h-3C5 52 0 46 0 39c0-5 3-9 6-11-1-2-1-4-1-6 0-10 8-17 17-17 6 0 11 2 16 2z"/></svg>
+  <div class="search">Search…</div>
+  <div class="gh-r"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3a5 5 0 0 0-5 5c0 4-2 6-2 6h14s-2-2-2-6a5 5 0 0 0-5-5M8.5 16.5a1.6 1.6 0 0 0 3 0"/></svg><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6.5v.1"/></svg><span class="av">DP</span></div>
+</header>
+<nav class="nav"><span class="app"><span class="waffle"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Sales</span><span class="nt">Home</span><span class="nt on">Opportunities</span><span class="nt">Accounts</span><span class="nt">Contacts</span><span class="nt">Reports</span></nav>
+<main class="main">
+  <div class="crumb"><button type="button" id="back">Acme Corp — 2027 Renewal</button><span>›</span><b>Legal requests</b></div>
+  <section class="card rh">
+    <div class="rh-top"><span class="oi"><svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.6 3.7L12 11.7 5.4 8zM5 9.7l6 3.4v6.6l-6-3.4zm8 10V13l6-3.4v6.6z"/></svg></span>
+      <div><div class="rh-k">Opportunity</div><div class="rh-n">Acme Corp — 2027 Renewal</div></div>
+      <div class="rh-btns"><button type="button">Follow</button><button type="button">Edit</button><button type="button">New Note</button></div></div>
+    <div class="hl"><div><span>Account Name</span><a href="#" onclick="return false">Acme Corp</a></div><div><span>Close Date</span><b>15/12/2026</b></div><div><span>Amount</span><b>$240,000.00</b></div><div><span>Opportunity Owner</span><a href="#" onclick="return false">Daniel Park</a></div></div>
+  </section>
+  <section class="card pathcard"><div class="path"><span class="ps done">Qualification</span><span class="ps done">Needs Analysis</span><span class="ps done">Proposal</span><span class="ps cur">Negotiation</span><span class="ps">Closed</span></div></section>
+  <section class="card body">
+    <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="false" data-t="activity">Activity</button><button class="tab" role="tab" aria-selected="false" data-t="details">Details</button><button class="tab" role="tab" aria-selected="true" data-t="clavia">Legal requests</button></div>
+    <div class="panel" id="p-clavia"><iframe id="app" src="sales.html?linked=1" title="Clavia"></iframe></div>
+    <div class="panel plain" id="p-details" hidden><dl><dt>Opportunity Name</dt><dd>Acme Corp — 2027 Renewal</dd><dt>Account Name</dt><dd>Acme Corp</dd><dt>Amount</dt><dd>$240,000.00</dd><dt>Close Date</dt><dd>15/12/2026</dd><dt>Stage</dt><dd>Negotiation</dd><dt>Primary Contact</dt><dd>Maria Lopez, Head of Procurement</dd><dt>Billing Address</dt><dd>500 Market Street, San Francisco, CA 94105</dd></dl></div>
+    <div class="panel plain" id="p-activity" hidden>Calls, meetings and emails for this deal. Contract work is under Legal requests.</div>
+  </section>
+</main>
+<script>
+{
+/* the tabs */
+const tabs = [...document.querySelectorAll('.tab')];
+const show = (t) => { tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === t))); ['clavia', 'details', 'activity'].forEach((k) => { document.getElementById('p-' + k).hidden = k !== t; }); };
+tabs.forEach((b) => { b.onclick = () => show(b.dataset.t); });
+document.getElementById('back').onclick = () => document.getElementById('app').contentWindow.postMessage({ __cmd: { go: 'list' } }, '*');
+/* the page passes messages between the Clavia app inside it and the page around it */
+const app = document.getElementById('app');
+addEventListener('message', (e) => {
+  const d = e.data; if (!d) return;
+  if (e.source === app.contentWindow) {
+    if (d.__layout) { document.body.classList.toggle('full', d.__layout === 'full'); if (d.__layout === 'full') show('clavia'); return; }
+    if (parent !== window) parent.postMessage(d, '*'); return;
+  }
+  if (d.__cmd || d.__bus || d.__reset) { if (d.__cmd || d.__reset) show('clavia'); app.contentWindow.postMessage(d, '*'); }
+});
+}
+</script>
+</body></html>

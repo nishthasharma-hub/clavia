@@ -178,6 +178,35 @@ if (existsSync(demoSrc)) {
   console.log(`dist/demo.html      ${(Buffer.byteLength(demo) / 1024).toFixed(1)} KB`);
 }
 
+/* ---- Clavia for Sales ----------------------------------------------
+   The requester view a sales rep sees inside a Salesforce opportunity
+   (sales.html), and the same view inside Salesforce, side by side with
+   Clavia, the two linked (sales-linked.html). Each page is already one
+   self-contained file; the build copies them to the top of dist/ and
+   points them at each other by their published names.
+   sales-clavia.html loads Clavia from sales-clavia-app.html when that
+   file is in src/sales/, else from this build's app.html. */
+const salesDir = join(src, 'sales');
+if (existsSync(join(salesDir, 'sales.html'))) {
+  const out = {
+    'sales.html': 'sales.html',
+    'linked.html': 'sales-linked.html',
+    'salesforce.html': 'sales-salesforce.html',
+    'clavia.html': 'sales-clavia.html',
+    'settings.html': 'sales-settings.html',
+    'clavia-app.html': 'sales-clavia-app.html',
+  };
+  for (const [from, to] of Object.entries(out)) {
+    const file = join(salesDir, from);
+    if (!existsSync(file)) continue;
+    let page = readFileSync(file, 'utf8');
+    if (from === 'linked.html') page = page.replace(/(["'])salesforce\.html/g, '$1sales-salesforce.html').replace(/(["'])clavia\.html/g, '$1sales-clavia.html');
+    if (from === 'clavia.html') page = page.replace(/settings\.html\?embed=1/g, 'sales-settings.html?embed=1');
+    writeFileSync(join(dist, to), page);
+    console.log(`dist/${to.padEnd(19)}${(Buffer.byteLength(page) / 1024).toFixed(1)} KB`);
+  }
+}
+
 const kb = s => (Buffer.byteLength(s) / 1024).toFixed(1) + ' KB';
 console.log(`dist/app.html       ${kb(html)}   (also index, welcome, access-email, request-access, not-found)`);
 console.log(`dist/artifact.html  ${kb(named + body)}`);
