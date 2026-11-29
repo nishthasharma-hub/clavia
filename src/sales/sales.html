@@ -7414,8 +7414,16 @@ function render() {
   if (bind) { const el = document.querySelector(`[data-bind="${bind}"]`); if (el) { el.focus(); try { el.setSelectionRange(a0, a1); } catch (e) {} } }
   save();
   layoutTell();
+  heightTell();
   syncOut();
 }
+/* in the Salesforce tab the frame is as tall as the list, so the record page scrolls as one */
+function heightTell() {
+  if (!LINKED || S.view !== 'list') return;
+  const el = document.querySelector('.rqo'); if (!el) return;
+  try { parent.postMessage({ __height: Math.ceil(el.scrollHeight) }, '*'); } catch (e) {}
+}
+addEventListener('resize', () => heightTell());
 /* Inside Salesforce the list sits in the opportunity's tab; a chat, a new contract or a request takes the full page */
 let lastLayout = '';
 function layoutTell() {
@@ -7444,7 +7452,8 @@ function page() {
   if (S.view === 'use') return `<div class="cv-app rqo is-use-host">${bar}${useView()}</div>`;
   if (S.view === 'chat') return `<div class="cv-app rqo is-use-host">${bar}${chatView()}</div>`;
   if (r) return `<div class="cv-app rqo is-use-host">${bar}${requestView(r)}</div>`;
-  return `<div class="cv-app rqo is-list-host">${bar}${listView()}</div>`;
+  /* standalone, the list scrolls under a fixed title; in the Salesforce tab the record page scrolls instead, so every row shows */
+  return `<div class="cv-app rqo${LINKED ? '' : ' is-list-host'}">${bar}${listView()}</div>`;
 }
 
 /* ── the list: Intake's list page, this opportunity's requests only ── */
