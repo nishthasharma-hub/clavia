@@ -7097,6 +7097,15 @@ html,body{margin:0;height:100%}
 .pb-td{display:flex;align-items:center;gap:9px}
 .rqo.is-use-host .main{flex:1;min-height:0}
 .mx-tpl-side .mx-fs + .mx-fa{margin-top:16px}
+/* as in Clavia: the title and the filters stay put, only the list scrolls */
+.rqo.is-list-host{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.rqo.is-list-host>.rqo-bar{flex:none}
+.is-list-host>.sales-page{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+.is-list-host>.sales-page>*{flex:none}
+.is-list-host>.sales-page>.pb-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.is-list-host .pb-card>.pb-bar-list{flex:none}
+.is-list-host .pb-card>.pb-table{flex:1 1 auto;min-height:0;overflow:auto}
+.is-list-host .pb-table>.pb-thead{position:sticky;top:0;z-index:3;background:var(--surface,#fff)}
 .sales-chat-head{display:flex;align-items:center;gap:14px;flex:none}
 .sales-chat-head .mx-back{margin:0}
 .sales-chat{display:flex;flex:1;min-height:0;background:var(--bg-grad)}
@@ -7435,7 +7444,7 @@ function page() {
   if (S.view === 'use') return `<div class="cv-app rqo is-use-host">${bar}${useView()}</div>`;
   if (S.view === 'chat') return `<div class="cv-app rqo is-use-host">${bar}${chatView()}</div>`;
   if (r) return `<div class="cv-app rqo is-use-host">${bar}${requestView(r)}</div>`;
-  return `<div class="cv-app rqo">${bar}${listView()}</div>`;
+  return `<div class="cv-app rqo is-list-host">${bar}${listView()}</div>`;
 }
 
 /* ── the list: Intake's list page, this opportunity's requests only ── */
