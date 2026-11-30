@@ -7407,11 +7407,40 @@ const R = (k) => S.R.find((r) => r.key === k);
 let syncSig = {};
 
 let tT;
+/* update the page in place: only what changed is touched, so open dialogs and menus don't replay their entrance,
+   scroll positions hold, and the field being typed in keeps its caret */
+function morph(root, html) {
+  const next = document.createElement('div'); next.innerHTML = html;
+  morphKids(root, next);
+}
+function morphKids(cur, next) {
+  const a = [...cur.childNodes], b = [...next.childNodes];
+  b.forEach((nb, i) => {
+    const ca = a[i];
+    if (!ca) { cur.appendChild(nb); return; }
+    if (ca.nodeType !== nb.nodeType || ca.nodeName !== nb.nodeName) { cur.replaceChild(nb, ca); return; }
+    if (ca.nodeType === 3 || ca.nodeType === 8) { if (ca.nodeValue !== nb.nodeValue) ca.nodeValue = nb.nodeValue; return; }
+    morphEl(ca, nb);
+  });
+  for (let i = a.length - 1; i >= b.length; i--) a[i].remove();
+}
+function morphEl(el, nb) {
+  for (const at of [...el.attributes]) if (!nb.hasAttribute(at.name)) el.removeAttribute(at.name);
+  for (const at of [...nb.attributes]) if (el.getAttribute(at.name) !== at.value) el.setAttribute(at.name, at.value);
+  if (el.nodeName === 'INPUT' || el.nodeName === 'TEXTAREA' || el.nodeName === 'SELECT') {
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = nb.hasAttribute('checked');
+    /* what the user is typing stays; a value the app changed (a cleared composer, a filled field) is written */
+    else { const v = el.nodeName === 'TEXTAREA' ? nb.textContent : (nb.getAttribute('value') || ''); if (el.__v !== v || el !== document.activeElement) { if (el.value !== v) el.value = v; } el.__v = v; }
+    if (el.nodeName === 'TEXTAREA') return;
+  }
+  morphKids(el, nb);
+}
 function render() {
   const ae = document.activeElement, bind = ae && ae.dataset && ae.dataset.bind, a0 = ae && ae.selectionStart, a1 = ae && ae.selectionEnd;
   const top = document.querySelector('.rqo') ? document.querySelector('.rqo').scrollTop : 0;
-  $root.innerHTML = page() + (S.modal ? `<div class="cv-app">${modal()}</div>` : '') + (S.pop ? pop() : '') + (S.toast ? `<div class="cv-app"><div class="toast" role="status">${esc(S.toast)}</div></div>` : '');
+  morph($root, page() + (S.modal ? `<div class="cv-app">${modal()}</div>` : '') + (S.pop ? pop() : '') + (S.toast ? `<div class="cv-app"><div class="toast" role="status">${esc(S.toast)}</div></div>` : ''));
   const sc = document.querySelector('.rqo'); if (sc && S.keepScroll) sc.scrollTop = top;
+  if (!S.keepScroll) $root.querySelectorAll('*').forEach((x) => { if (x.scrollTop) x.scrollTop = 0; });
   S.keepScroll = true;
   if (bind) { const el = document.querySelector(`[data-bind="${bind}"]`); if (el) { el.focus(); try { el.setSelectionRange(a0, a1); } catch (e) {} } }
   save();
