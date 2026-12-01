@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clavia and Salesforce</title>
+<style>
+/* VOICE: a neutral demo frame, not a product. IDEA: two apps on one desk, linked. PICTURE: the two apps themselves.
+   COLOUR and TYPE: plain greys and the system font, so neither app's look is borrowed. LAYOUT: thin bar on top, two panes. */
+:root{color-scheme:light;--line:#DDDDDD;--text:#2B2B2B;--soft:#666;--faint:#8A8A8A}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;background:#fff}
+body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--text);display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+.bar{height:36px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;background:#F6F6F6;border-bottom:1px solid var(--line);color:var(--soft)}
+.brand{font-weight:600;color:var(--text)}
+.tag{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.seg{display:flex;gap:2px}
+.seg button{border:1px solid transparent;background:none;height:24px;padding:0 9px;border-radius:5px;color:var(--soft)}
+.seg button:hover{color:var(--text)}
+.seg button[aria-pressed=true]{background:#fff;border-color:var(--line);color:var(--text)}
+.tb{border:1px solid var(--line);background:#fff;height:24px;padding:0 10px;border-radius:5px;color:var(--text)}
+.tb:hover{background:#EFEFEF}
+.tb:focus-visible,.seg button:focus-visible,.st:focus-visible{outline:2px solid #666;outline-offset:1px}
+.vsep{width:1px;height:16px;background:var(--line)}
+.stage{flex:1;min-height:0;display:flex;background:#fff}
+.pane{position:relative;display:flex;flex-direction:column;background:#fff}
+.pane.sf{flex:1.35}.pane.clavia{flex:1;border-left:1px solid var(--line)}
+.pane iframe{flex:1;border:0;width:100%;height:100%;display:block;background:#fff}
+.lab{position:absolute;right:8px;bottom:8px;z-index:2;font-size:11px;background:rgba(255,255,255,.85);color:var(--faint);border:1px solid var(--line);padding:1px 6px;border-radius:4px;pointer-events:none}
+.stage[data-show=sf] .clavia,.stage[data-show=clavia] .sf{display:none}
+.stage[data-show=phone] .pane.sf{flex:none;width:460px;background:#EDEDED;align-items:center;justify-content:center;padding:14px}
+.stage[data-show=phone] .pane.sf iframe{flex:none;width:390px;height:min(844px,100%);border:9px solid #1C1C1C;border-radius:34px;box-sizing:content-box;max-height:calc(100% - 18px)}
+.stage[data-show=phone] .pane.sf .lab{display:none}
+.pulse{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18);opacity:0;transition:opacity .6s}
+.pulse.on{opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){.pulse{transition:none}}
+.guide{position:fixed;top:42px;right:10px;z-index:20;width:390px;max-height:calc(100vh - 56px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:14px 14px 10px;display:none}
+.guide.open{display:block}
+.guide h2{margin:0 0 2px;font-size:14px;font-weight:600}
+.guide p.lead{margin:0 0 8px;color:var(--soft)}
+.gk{font-size:11px;font-weight:600;color:var(--faint);margin:12px 0 4px}
+.st{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:7px 6px}
+.st:hover{background:#F4F4F4}
+.st .n{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--soft);font-size:11px;display:grid;place-items:center}
+.st b{font-weight:500;display:block}
+.st small{display:block;color:var(--faint);font-size:12px;margin-top:1px}
+.st .where{font-size:11px;color:var(--faint);white-space:nowrap;margin-top:2px}
+.st.done .n{background:#EEE;border-color:#EEE}
+.gfoot{border-top:1px solid #EEE;margin-top:8px;padding-top:8px;font-size:12px;color:var(--faint)}
+@media (max-width:1000px){.tag{display:none}}
+@media (max-width:600px){.guide{left:10px;width:auto}}
+</style></head><body>
+<header class="bar"><span class="brand">Prototype</span><span class="tag">Salesforce and Clavia, linked · demo data</span><span class="sp"></span>
+<div class="seg" role="group" aria-label="Layout"><button data-show="both" aria-pressed="true">Both</button><button data-show="sf" aria-pressed="false">Salesforce</button><button data-show="clavia" aria-pressed="false">Clavia</button></div>
+<span class="vsep"></span><button class="tb" id="gbtn" aria-expanded="false">Try a workflow</button><button class="tb" id="reset">Reset</button></header>
+<main class="stage" id="stage" data-show="both">
+<section class="pane sf"><iframe id="f-sf" src="salesforce.html?v=1" title="Salesforce"></iframe><span class="lab">Salesforce</span><span class="pulse" id="p-sf"></span></section>
+<section class="pane clavia"><iframe id="f-clavia" src="clavia.html#intake" title="Clavia"></iframe><span class="lab">Clavia</span><span class="pulse" id="p-clavia"></span></section>
+</main>
+<aside class="guide" id="guide" aria-label="Workflows"></aside>
+<script>
+{
+const F = { sf: document.getElementById('f-sf'), clavia: document.getElementById('f-clavia') };
+const GUIDE = [
+  ['Send it to Legal', [
+    ['Daniel sends a request to Legal', 'In Salesforce, Start a Contract → Send to Legal is open with a title. Press Send to Legal: it lands in Clavia’s Intake as a new request, from Salesforce.', 'Salesforce', { sf: { sendLegal: 'Acme Corp — DPA for the 2027 renewal' }, clavia: 'intake' }],
+    ['Legal picks it up in Clavia', 'Open the new request in Clavia and assign it. In Salesforce the Owner becomes that lawyer, and Activity says so.', 'Clavia', { clavia: 'latest', sf: { open: 'latest', tab: 'Activity' } }],
+    ['Legal shares a version', 'In the request’s Activity in Clavia, attach a Word file and write a note. It arrives in Salesforce as the next version.', 'Clavia', { clavia: 'latest', sf: { open: 'latest', tab: 'Documents' } }],
+    ['Daniel replies from Salesforce', 'On the request’s Activity tab in Salesforce, add a comment. It shows in the request’s Activity in Clavia.', 'Salesforce', { sf: { open: 'latest', tab: 'Activity' }, clavia: 'latest' }],
+    ['Legal marks it ready', 'Change the request’s status in Clavia. Salesforce follows: ready becomes Ready for signature, completed becomes Signed with the signed copy as the final version.', 'Clavia', { clavia: 'latest', sf: { open: 'latest', tab: 'Documents' } }],
+  ]],
+  ['Other ways in', [
+    ['Ask Clavia, then send it to Legal', 'In Salesforce, Ask Clavia and say “Legal needs to review Acme’s MSA changes”. Give a date, then Submit Request: it lands in Clavia’s Intake.', 'Salesforce', { sf: { ask: true }, clavia: 'intake' }],
+    ['Draft it yourself', 'Start a Contract → Draft It Yourself, pick a template and Create Draft. It goes to Internal Review in Salesforce, and Clavia gets a copy so Legal can see it.', 'Salesforce', { sf: { go: 'list' }, clavia: 'intake' }],
+    ['Acme replies with changes', 'Open a request that is Ready for signature, ⋯ on its document → Email, then Send. About 6 seconds later Acme’s reply is the next version, it goes to With Legal, and Clavia gets the file.', 'Salesforce', { sf: { open: 'RQ-1044', tab: 'Documents' }, clavia: 'intake' }],
+    ['Open it in Clavia', 'On a request that is with Legal, ⋯ next to its status → View in Clavia opens the same request on the right.', 'Salesforce', { sf: { open: 'latest', tab: 'Documents' } }],
+  ]],
+];
+GUIDE.push(['Set up Salesforce in Clavia', [
+  ['Choose what reps can draft', 'In Clavia, your name at the bottom left → Settings → Connectors → Salesforce. Turn a template off: it leaves Draft It Yourself in Salesforce. Open its Questions to reword them and pick the Salesforce field that answers each one.', 'Clavia', { clavia: 'intake', sf: { go: 'list' } }],
+]]);
+const done = new Set();
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function guideHTML() {
+  let n = 0;
+  return '<h2>Try a workflow</h2><p class="lead">Each step sets up both sides. You do the action, and watch the other side change.</p>' +
+    GUIDE.map(([h, steps], gi) => '<div class="gk">' + esc(h) + '</div>' + steps.map((s, si) => { n++; const k = gi + '|' + si; return '<button class="st' + (done.has(k) ? ' done' : '') + '" data-s="' + k + '"><span class="n">' + (done.has(k) ? '✓' : n) + '</span><span><b>' + esc(s[0]) + '</b><small>' + esc(s[1]) + '</small></span><span class="where">' + esc(s[2]) + '</span></button>'; }).join('')).join('') +
+    '<div class="gfoot">Everything is demo data and stays in this browser. Reset starts both sides over.</div>';
+}
+const guide = document.getElementById('guide'), gbtn = document.getElementById('gbtn');
+const paintGuide = () => { guide.innerHTML = guideHTML(); };
+const openGuide = (o) => { guide.classList.toggle('open', o); gbtn.setAttribute('aria-expanded', String(o)); };
+paintGuide();
+gbtn.onclick = () => openGuide(!guide.classList.contains('open'));
+const stage = document.getElementById('stage');
+function setShow(v) { stage.dataset.show = v; document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === v))); }
+document.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => setShow(b.dataset.show); });
+if (innerWidth < 1000) setShow('sf');
+guide.onclick = (e) => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  const [gi, si] = b.dataset.s.split('|').map(Number), step = GUIDE[gi][1][si], x = step[3];
+  if (x.sf) F.sf.contentWindow.postMessage({ __cmd: x.sf }, '*');
+  if (x.clavia) { F.clavia.contentWindow.postMessage({ __cmd: { go: x.clavia } }, '*'); }
+  if (stage.dataset.show !== 'phone') setShow(stage.dataset.show === 'both' ? 'both' : step[2] === 'Salesforce' ? 'sf' : 'clavia');
+  done.add(gi + '|' + si); paintGuide(); openGuide(false);
+};
+document.addEventListener('click', (e) => { if (!e.target.closest('.guide') && !e.target.closest('#gbtn')) openGuide(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openGuide(false); });
+/* the bus: whatever one side says, the other hears; a short glow shows where it landed */
+const glow = (side) => { const p = document.getElementById('p-' + side); p.classList.add('on'); setTimeout(() => p.classList.remove('on'), 60); };
+addEventListener('message', (e) => {
+  const d = e.data; if (!d || !d.__bus) return;
+  const from = e.source === F.sf.contentWindow ? 'sf' : e.source === F.clavia.contentWindow ? 'clavia' : null; if (!from) return;
+  const to = from === 'sf' ? 'clavia' : 'sf';
+  F[to].contentWindow.postMessage(d, '*');
+  if (d.__bus.type === 'nav' && stage.dataset.show === 'sf') setShow('clavia');
+  if (!/seq|hello/.test(d.__bus.type)) glow(to);
+  if (from === 'sf' && d.__bus.type === 'request.opened' && d.__bus.data && d.__bus.data.id) { SFIDS.add(d.__bus.data.id); saveIds(); setTimeout(relabel, 60); }
+});
+/* Clavia's demo build names every linked request "Slack"; for the ones Salesforce sent, show Salesforce instead */
+const SFIDS = new Set((() => { try { return JSON.parse(localStorage.getItem('sf-ids') || '[]'); } catch (err) { return []; } })()); const saveIds = () => { try { localStorage.setItem('sf-ids', JSON.stringify([...SFIDS])); } catch (err) {} }; const SLK = new Set(); const ikey = (x) => (x.tagName === 'IMG' ? x.src : x.innerHTML);
+let sfIcon = null, relabelBusy = false;
+const relabel = () => {
+  let doc; try { doc = F.clavia.contentDocument; } catch (err) { return; }
+  if (!doc || !doc.body || relabelBusy) return;
+  relabelBusy = true;
+  try {
+    const leafWith = (txt) => [...doc.querySelectorAll('span,b,div,a,td')].filter((el) => el.children.length === 0 && el.textContent.trim() === txt);
+    const iconOf = (el) => { if (!el) return null; const own = [...el.children].find((c) => /^(svg|img)$/i.test(c.tagName) || c.querySelector('svg,img')); if (own) return own; const p = el.previousElementSibling; return p && (/^(svg|img)$/i.test(p.tagName) || p.querySelector('svg,img')) ? p : null; };
+    if (!sfIcon) { const w0 = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); let m; while ((m = w0.nextNode())) { if (m.nodeValue.trim() === 'Salesforce' && m.parentElement && !m.parentElement.closest('[data-sfdone]')) { const ic = iconOf(m.parentElement); if (ic) { sfIcon = ic.outerHTML; break; } } } }
+    if (!SFIDS.size) return;
+    const ids = [...SFIDS];
+    const hash = (() => { try { return decodeURIComponent(F.clavia.contentWindow.location.hash); } catch (err) { return ''; } })();
+    const onPage = ids.some((id) => hash.includes(id));
+    const scopeHas = (el) => { for (let n = el, i = 0; n && i < 7; n = n.parentElement, i++) { const t = n.textContent || ''; if (ids.some((id) => t.includes(id)) && t.length < 400) return true; } return false; };
+    const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    const hits = []; let n; while ((n = walker.nextNode())) if (/Slack/.test(n.nodeValue)) hits.push(n);
+    hits.forEach((t) => {
+      const el = t.parentElement; if (!el) return;
+      if (!(onPage && !el.closest('.rail, nav, aside')) && !scopeHas(el)) return;
+      el.dataset.sfpend = '1';
+      t.nodeValue = t.nodeValue.replace(/Slack thread/g, 'Salesforce record').replace(/Slack/g, 'Salesforce');
+      const ic = iconOf(el);
+      if (sfIcon && /^(via )?Salesforce$/.test(t.nodeValue.trim()) && ic && !ic.dataset.sf) { const w = doc.createElement('span'); w.innerHTML = sfIcon; const ni = w.firstElementChild; if (ni) { const r = ic.getBoundingClientRect(); const sz = Math.round(Math.min(r.width, r.height)) || 14; ni.dataset.sf = '1'; [ni, ...ni.querySelectorAll('svg,img')].forEach((x) => { x.style.width = sz + 'px'; x.style.height = sz + 'px'; x.style.maxWidth = sz + 'px'; x.style.maxHeight = sz + 'px'; }); ni.style.display = 'inline-block'; ni.style.verticalAlign = 'middle'; ni.style.flex = '0 0 auto'; SLK.add(ikey(ic.matches('svg,img') ? ic : ic.querySelector('svg,img') || ic)); ic.replaceWith(ni); el.dataset.sfdone = '1'; } }
+    });
+    if (sfIcon) doc.querySelectorAll('[data-sfpend]:not([data-sfdone])').forEach((el) => { const ic = iconOf(el); if (!ic || ic.dataset.sf) { el.dataset.sfdone = '1'; return; } const w = doc.createElement('span'); w.innerHTML = sfIcon; const ni = w.firstElementChild; if (!ni) return; const r = ic.getBoundingClientRect(); const sz = Math.round(Math.min(r.width, r.height)) || 14; ni.dataset.sf = '1'; [ni, ...ni.querySelectorAll('svg,img')].forEach((x) => { x.style.width = sz + 'px'; x.style.height = sz + 'px'; x.style.maxWidth = sz + 'px'; x.style.maxHeight = sz + 'px'; }); ni.style.display = 'inline-block'; ni.style.verticalAlign = 'middle'; ni.style.flex = '0 0 auto'; SLK.add(ikey(ic.matches('svg,img') ? ic : ic.querySelector('svg,img') || ic)); SLK.add(ikey(ic.matches('svg,img') ? ic : ic.querySelector('svg,img') || ic)); ic.replaceWith(ni); el.dataset.sfdone = '1'; });
+    if (sfIcon && onPage && SLK.size) doc.querySelectorAll('svg,img').forEach((x) => { if (x.dataset.sf || x.closest('[data-sf], .rail, nav, aside') || !SLK.has(ikey(x))) return; const w = doc.createElement('span'); w.innerHTML = sfIcon; const ni = w.firstElementChild; const inner = ni && (ni.matches('svg,img') ? ni : ni.querySelector('svg,img')); if (!inner) return; const r = x.getBoundingClientRect(); const sz = Math.round(Math.min(r.width, r.height)) || 14; inner.dataset.sf = '1'; inner.style.width = sz + 'px'; inner.style.height = sz + 'px'; inner.style.verticalAlign = 'middle'; x.replaceWith(inner); });
+  } finally { relabelBusy = false; }
+};
+const watchClavia = () => {
+  try { const doc = F.clavia.contentDocument; if (!doc || !doc.body) return; relabel(); let q = 0; new MutationObserver(() => { if (relabelBusy || q) return; q = setTimeout(() => { q = 0; relabel(); }, 30); }).observe(doc.body, { childList: true, subtree: true, characterData: true }); } catch (err) {}
+};
+F.clavia.addEventListener('load', watchClavia); watchClavia();
+
+/* Reset asks twice in the button itself: the published page can't show browser confirm boxes */
+let resetArm = 0;
+document.getElementById('reset').onclick = (e) => {
+  const b = e.currentTarget;
+  if (!resetArm) { b.textContent = 'Click again to reset'; resetArm = setTimeout(() => { resetArm = 0; b.textContent = 'Reset'; }, 3000); return; }
+  clearTimeout(resetArm); resetArm = 0; b.textContent = 'Reset';
+  done.clear(); paintGuide(); SFIDS.clear(); saveIds(); try { localStorage.removeItem('clavia-sf-settings'); } catch (err) {}
+  F.sf.contentWindow.postMessage({ __reset: true }, '*'); F.clavia.contentWindow.postMessage({ __reset: true }, '*');
+  setTimeout(() => { F.clavia.src = 'clavia.html#intake'; }, 200);
+};
+}
+</script>
+</body></html>
