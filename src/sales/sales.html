@@ -7099,6 +7099,10 @@ html,body{margin:0;height:100%}
 .mx-tpl-side .mx-fs + .mx-fa{margin-top:16px}
 .mx-rqf-pickrow{width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;border-radius:8px}
 .mx-rqf-pickrow:hover{background:#F6F5F2}
+.mx-draft .mx-tpk--in{position:static;z-index:auto;max-height:none;overflow:visible;padding:0;box-shadow:0 0 0 1px var(--line);border-radius:10px;animation:none;display:flex;flex-direction:column}
+.mx-draft .mx-tpk--in .mx-tpk-list{max-height:min(380px,52vh)}
+.mx-draft .mx-tpk-q{flex:1;border:0;outline:0;background:none;font:inherit;font-size:14px}
+.mx-draft-none{margin:10px;color:var(--text-faint);font-size:13px}
 /* as in Clavia: the title and the filters stay put, only the list scrolls */
 .rqo.is-list-host{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 .rqo.is-list-host>.rqo-bar{flex:none}
@@ -7459,7 +7463,7 @@ addEventListener('resize', () => heightTell());
 let lastLayout = '';
 function layoutTell() {
   if (!LINKED) return;
-  const full = S.view !== 'list' || !!(S.pop && (S.pop.k === 'create' || S.pop.k === 'pick')) || !!(S.modal && S.modal.k === 'new');
+  const full = S.view !== 'list' || !!(S.pop && (S.pop.k === 'create' || S.pop.k === 'pick')) || !!(S.modal && (S.modal.k === 'new' || S.modal.k === 'draft'));
   const l = full ? 'full' : 'tab';
   if (l !== lastLayout) { lastLayout = l; parent.postMessage({ __layout: l }, '*'); }
 }
@@ -7758,6 +7762,14 @@ const dlg = (cls, label, inner, center) => `<div class="pb-dim${center ? ' pb-di
 const head = (t, extra) => `<header class="mx-rqf-head"><h2 class="pb-dlg-t${extra ? ' ' + extra : ''}">${t}</h2><button class="pbv-icon mx-rqf-x" type="button" aria-label="Close" data-act="close">${X}</button></header>`;
 function modal() {
   const m = S.modal;
+  if (m.k === 'draft') {
+    const q = (S.tq || '').trim().toLowerCase(), list = offered().filter((t) => !q || (t.name + ' ' + t.kind).toLowerCase().includes(q));
+    return dlg('mx-rqf mx-draft', 'Draft It Yourself', `${head('Draft It Yourself')}
+      <div class="mx-rqf-body"><div class="mx-tpk mx-tpk--in">
+        <div class="mx-tpk-head"><span class="mx-tpk-glass">${GLASS}</span><input class="mx-tpk-q" type="text" placeholder="Find a template…" aria-label="Find a template" data-bind="tq" value="${esc(S.tq || '')}"></div>
+        <div class="mx-tpk-list" role="listbox">${list.length ? list.map((t) => `<button class="mx-tpk-row" type="button" role="option" data-act="useTpl" data-arg="${t.id}">${tile('tpl')}<span class="mx-rqf-pick-t"><span class="mx-rqf-pick-n">${esc(t.name)}</span><span class="mx-rqf-pick-s">${esc(t.kind)} · v${t.version}</span></span></button>`).join('') : `<p class="mx-draft-none">No template matches “${esc(S.tq)}”.</p>`}</div>
+      </div></div>`);
+  }
   if (m.k === 'new') {
     const items = m.tpls.map((id) => { const t = TEMPLATES.find((x) => x.id === id); return { tile: tile('tpl'), n: t.name, s: `Our paper · ${t.kind} · v${t.version}`, x: 'tpl:' + id }; })
       .concat(m.files.map((f) => ({ tile: tile('file', extOf(f)), n: f, s: 'Their paper · Uploaded, ready to send', x: 'file:' + f })));
@@ -8189,8 +8201,9 @@ const A = {
   close: () => set({ modal: null, pop: null }),
   dim: () => set({ modal: null, pop: null }),
   createMenu: (_, el) => set({ pop: S.pop && S.pop.k === 'create' ? null : { k: 'create', at: anchor(document.querySelector('[data-act="createMenu"]') || el) } }),
-  selfServe: (_, el) => { const b = document.querySelector('[data-act="createMenu"]') || document.querySelector('.cv-empty [data-act="selfServe"]') || el; set({ pop: { k: 'pick', at: anchor(b) } }); },
-  useTpl: (id) => { const t = TEMPLATES.find((x) => x.id === id); S.use = { tpl: t.id, vals: fromOpp(t), title: OPP.account + ' — ' + t.name, lit: null, deal: '' }; S.pop = null; S.view = 'use'; S.keepScroll = false; render(); },
+  /* like Clavia's own picker: its own dialog, with a search box, not the menu turned into a list */
+  selfServe: () => { S.tq = ''; set({ pop: null, modal: { k: 'draft' } }); },
+  useTpl: (id) => { const t = TEMPLATES.find((x) => x.id === id); S.use = { tpl: t.id, vals: fromOpp(t), title: OPP.account + ' — ' + t.name, lit: null, deal: '' }; S.pop = null; S.modal = null; S.view = 'use'; S.keepScroll = false; render(); },
   emptyDemo: () => set({ R: [], keepScroll: false }),
   askClavia: () => { if (!S.chat) S.chat = freshChat(); set({ view: 'chat', pop: null, keepScroll: false }); },
   chatSend: (t) => chatSend(t),
