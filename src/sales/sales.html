@@ -8202,7 +8202,7 @@ const A = {
   dim: () => set({ modal: null, pop: null }),
   createMenu: (_, el) => set({ pop: S.pop && S.pop.k === 'create' ? null : { k: 'create', at: anchor(document.querySelector('[data-act="createMenu"]') || el) } }),
   /* like Clavia's own picker: its own dialog, with a search box, not the menu turned into a list */
-  selfServe: () => { S.tq = ''; set({ pop: null, modal: { k: 'draft' } }); },
+  selfServe: () => { S.tq = ''; set({ pop: null, modal: { k: 'draft' } }); const q = document.querySelector('.mx-draft .mx-tpk-q'); if (q) q.focus(); },
   useTpl: (id) => { const t = TEMPLATES.find((x) => x.id === id); S.use = { tpl: t.id, vals: fromOpp(t), title: OPP.account + ' — ' + t.name, lit: null, deal: '' }; S.pop = null; S.modal = null; S.view = 'use'; S.keepScroll = false; render(); },
   emptyDemo: () => set({ R: [], keepScroll: false }),
   askClavia: () => { if (!S.chat) S.chat = freshChat(); set({ view: 'chat', pop: null, keepScroll: false }); },
